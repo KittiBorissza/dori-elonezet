@@ -134,6 +134,7 @@ if(back){
  try{
   const state=JSON.parse(sessionStorage.getItem('wall-return'));
   if(state?.to===location.href&&state.from.split('#')[0]===document.referrer.split('#')[0]&&history.length>1){
+   if(new URL(state.from).pathname.endsWith('/portfolio.html')){back.textContent='← Projektválogatás';back.href=state.from}
    back.onclick=e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();history.back();
@@ -141,3 +142,93 @@ if(back){
   }
  }catch{}
 }
+
+let noticeTimer;
+function notify(message){
+ const output=$('#feedback');
+ output.textContent=message;
+ clearTimeout(noticeTimer);
+ noticeTimer=setTimeout(()=>output.textContent='',3000);
+}
+async function copyText(value,message){
+ try{
+  await navigator.clipboard.writeText(value);
+  notify(message);
+ }catch{
+  window.prompt('Jelöld ki és másold ki:',value);
+ }
+}
+async function shareLink(url,title){
+ if(navigator.share){
+  try{await navigator.share({title,url});return}
+  catch(err){if(err.name==='AbortError')return}
+ }
+ await copyText(url,'Link a vágólapon');
+}
+const qr=$('#qr');
+$('#show-qr').onclick=()=>qr.showModal();
+$('#qr button').onclick=()=>qr.close();
+qr.onclick=e=>{if(e.target===qr)qr.close()};
+$('[data-copy]').onclick=e=>copyText(e.currentTarget.dataset.copy,'E-mail-cím a vágólapon');
+all('.share-page').forEach(button=>button.onclick=()=>{
+ const link=new URL(location.href);
+ if(!document.body.classList.contains('portfolio'))link.search='';
+ link.hash='';
+ shareLink(link.href,document.title);
+});
+
+function collection(){
+ const cards=all('.pick');
+ const known=new Set(cards.map(n=>n.dataset.key));
+ const url=new URL(location.href);
+ const ids=(url.searchParams.get('p')||'').split(',').filter(k=>known.has(k));
+ const selected=new Set(ids);
+ let editing=!selected.size||url.searchParams.has("edit");
+ const guide=$('#guide'),help=guide.textContent;
+ function link(){
+  const target=new URL(location.pathname,location.origin);
+  if(selected.size)target.search='?p='+Array.from(selected).join(',');
+  return target.href;
+ }
+ function update(){
+  const count=selected.size;
+  document.body.classList.toggle('editing',editing);
+  for(const item of cards){
+   const active=selected.has(item.dataset.key);
+   const button=item.querySelector('button');
+   item.hidden=!editing&&!active;
+   button.hidden=!editing;
+   button.textContent=active?'✓':'+';
+   button.setAttribute('aria-pressed',String(active));
+   item.querySelector('a').tabIndex=editing?-1:0;
+  }
+  $('#total').textContent=count+(editing?' kijelölve':' projekt');
+  $('#preview').hidden=$('#reset-list').hidden=!editing;
+  $('#edit').hidden=editing;
+  guide.hidden=!editing;
+  for(const id of ['#preview','#send','#copy-list','#reset-list'])$(id).disabled=!count;
+  history.replaceState(null,'',link()+(editing&&count?'&edit=1':''));
+ }
+ if(!ids.length&&url.searchParams.has('p'))guide.textContent='Ez a válogatás nem található. '+help;
+ for(const item of cards){
+  item.onclick=e=>{
+   if(!editing){
+    try{sessionStorage.setItem('wall-return',JSON.stringify({from:location.href,to:item.querySelector('a').href}))}catch{}
+    return;
+   }
+   e.preventDefault();
+   const key=item.dataset.key;
+   if(selected.has(key))selected.delete(key);else selected.add(key);
+   update();
+  };
+ }
+ function view(edit){editing=edit;update();window.scrollTo({top:0,behavior:'instant'})}
+ $('#preview').onclick=()=>view(false);
+ $('#edit').onclick=()=>view(true);
+ $('#reset-list').onclick=()=>{selected.clear();update()};
+ $('#copy-list').onclick=()=>copyText(link(),'A válogatás linkje a vágólapon');
+ $('#send').onclick=()=>shareLink(link(),document.title);
+ $('.share-page').onclick=()=>shareLink(link(),document.title);
+ update();
+}
+if($('#choices'))collection();
