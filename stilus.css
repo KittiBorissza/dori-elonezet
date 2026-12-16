@@ -134,12 +134,18 @@ article{padding-top:88px}article h1{margin:32px 0 10px}
 .finder:has([data-filter]:not([data-filter=""])[aria-pressed=true]) summary,.finder:has(input:not(:placeholder-shown)) summary{text-decoration:underline}
 .ribbon{position:relative;overflow:hidden;margin:0 -3.75vw 4vw;border-block:1px solid}
 .ticker,.ticker div{display:flex;width:max-content;align-items:center}
-.ticker{animation:roll 42s linear infinite;font-size:clamp(26px,4.7vw,98px);padding:.32em 0;letter-spacing:-.055em}
-.ticker b{display:flex;align-items:center;font-weight:700}
-.ticker b:nth-child(odd){font-family:Georgia,serif}
-.ticker b:nth-child(3){font:normal 1em var(--serif)}
-.ticker b:nth-child(4n){font-size:.77em}
-.ticker b:after{content:'';margin:0 .75em;width:.14em;height:.14em;background:currentColor;border-radius:50%}
+.ticker{animation:roll 45s linear infinite;font-size:clamp(28px,3vw,54px);padding:.66em 0;mix-blend-mode:multiply}
+.ticker span{position:relative;display:block;margin-inline:.85em}
+.ticker img{width:auto;height:1em;max-width:none;filter:brightness(0)}
+.ticker img+img{position:absolute;inset:0}
+.ticker img[src$="kultura.webp"]{height:.97em}
+.ticker img[src$="hype.png"]{height:.74em}
+.ticker img[src$="bor.svg"]{height:.78em}
+.ticker img[src$="balaton.svg"],.ticker img[src$="welove.svg"],.ticker img[src$="love.svg"]{height:.83em}
+.ticker img[src$="veol.jpg"]{height:1.55em;filter:grayscale(1) contrast(2)}
+.ticker img[src$="visit.svg"]{height:.93em}
+.ribbon:after{content:"";position:absolute;inset:0 0 0 auto;width:85px;background:linear-gradient(to right,transparent,var(--mint) 42%);pointer-events:none}
+.ribbon button{z-index:1}
 .ribbon button{right:1vw;top:50%;transform:translateY(-50%);width:44px;height:44px;font:700 16px Arial;text-decoration:none}
 @keyframes roll{to{transform:translateX(-50%)}}
 .sheet{width:min(100%,620px);height:auto;max-height:85dvh;margin:auto auto 0;background:var(--paper);color:inherit;padding:22px max(5%,24px) max(32px,env(safe-area-inset-bottom))}
@@ -156,7 +162,7 @@ article{padding-top:88px}article h1{margin:32px 0 10px}
  #projektek,#sajto{padding-block:8vw}
  #projektek>h2,#sajto>h2{font-size:12vw;margin-bottom:6vw}
  .finder summary{top:calc(14vw - 22px);font-size:14px}
- .ticker{font-size:8.2vw;padding:.55em 0}
+ .ticker{font-size:clamp(23px,6.45vw,34px);padding:.69em 0}
  .ribbon button{width:38px;height:38px;right:2vw}
  .ribbon{margin-bottom:6vw}
  .sub article:has(.lead){display:flex;flex-direction:column;padding-top:56px}
