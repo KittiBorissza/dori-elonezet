@@ -9,7 +9,7 @@ a,button,input{color:inherit;text-decoration:none;font:inherit}
 button,input{background:none;border:0;border-radius:0;padding:0}
 a,button,summary{cursor:pointer}
 a:hover,button:hover,summary:hover{text-decoration:underline;text-underline-offset:.13em}
-img{display:block;width:100%}
+img{display:block;width:100%;height:auto}
 [hidden]{display:none!important}
 h1,h2,h3,p{margin:0;font:inherit}
 header,.foot,.keywords,.filters,dialog div{display:flex;align-items:center}
@@ -76,7 +76,7 @@ article h1{margin:4vw 0 1.6vw}
 article h2{font:clamp(23px,2.7vw,62px)/1.1 var(--serif);letter-spacing:-.04em}
 .lead{margin:4vw auto;max-width:1150px}
 .lead img{max-height:76svh;object-fit:contain}
-.copy{max-width:60em;width:62%;margin:4em auto}
+.copy{max-width:60em;width:62%;margin:4em auto 2em}
 .copy a{overflow-wrap:anywhere;text-decoration:underline;margin-top:1em}
 .gallery{columns:3;column-gap:1vw}
 .zoom{display:block;margin-bottom:1vw;width:100%;break-inside:avoid;cursor:zoom-in}
@@ -196,3 +196,26 @@ section:not(.chapter)>h2{font-weight:500;letter-spacing:-.032em}
  .wall a{letter-spacing:-.022em}
  #sajto h2{font-size:11.45vw}
 }
+
+#menu{max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain}
+#menu a,.opening nav a{display:flex;align-items:center;justify-content:flex-end;min-height:44px}
+.inquiry{max-width:60em;width:62%;margin:0 auto 4em}
+.inquiry a{display:inline-flex;align-items:center;min-height:48px;padding:.65em 1.25em;background:var(--mint);border-radius:100px;font-weight:700}
+.press>span:first-of-type{font-weight:700}
+.headline{margin-top:.35em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font:clamp(14px,1.15vw,22px)/1.22 var(--serif);letter-spacing:-.02em}
+.filters button{min-height:44px}
+#clear{font-size:.94em;text-decoration:underline;text-underline-offset:.2em}
+#clear:disabled{opacity:.55;cursor:default;text-decoration:none}
+#hits{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ #menu{max-height:calc(100dvh - 56px);padding-block:14px}
+ header>a, #toggle{display:flex;align-items:center;min-height:44px}
+ .opening nav{margin-block:-10px}
+ .opening nav a{min-height:40px}
+ .inquiry{width:100%;margin-bottom:32px}
+ .filters{gap:4px 16px;margin-bottom:24px}
+ .filters input{font-size:16px;min-height:44px}
+ #clear{margin-left:auto}
+ .headline{font-size:clamp(13px,3.55vw,18px)}
+}
+@media(max-width:360px){header{gap:9px;font-size:13px}.brand{font-size:20px}}

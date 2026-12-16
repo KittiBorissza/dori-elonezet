@@ -42,16 +42,33 @@ function bind(){
  if(!portrait)return;
  portrait.onclick=()=>portrait.setAttribute('aria-pressed',String(portrait.getAttribute('aria-pressed')!=='true'));
  const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
- const search=$('input');
+ const search=$('.filters input'), clear=$('#clear'), hits=$('#hits');
+ const rows=all('.row'), buttons=all('[data-filter]');
  function filter(){
-  const tag=$('[data-filter][aria-pressed=true]').dataset.filter;
-  all('.row').forEach(el=>el.hidden=!el.dataset.tags.includes(tag)||!fold(el.textContent).includes(fold(search.value.trim())));
-  $('#empty').hidden=!!$('.row:not([hidden])')
+  const tag=buttons.find(btn=>btn.getAttribute('aria-pressed')==='true').dataset.filter;
+  const query=fold(search.value.trim());
+  let count=0;
+  for(const row of rows){
+   row.hidden=!row.dataset.tags.includes(tag)||!fold(row.textContent).includes(query);
+   if(!row.hidden)count++;
+  }
+  hits.textContent=String(count);
+  $('#empty').hidden=count>0;
+  clear.disabled=!tag&&!search.value;
  }
- all('[data-filter]').forEach(btn=>btn.onclick=()=>{
-  all('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));filter()
- });
- search.oninput=filter;filter()
+ function select(btn){
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  filter();
+ }
+ buttons.forEach(btn=>btn.onclick=()=>select(btn));
+ clear.onclick=()=>{
+  search.value='';
+  select(buttons[0]);
+  buttons[0].focus({preventScroll:true});
+ };
+ search.oninput=filter;
+ window.addEventListener('pageshow',filter);
+ filter();
 }
 bind();
 
@@ -86,7 +103,7 @@ if(ribbon){
    if(!ordinary(e)||!sheet.showModal)return;
    e.preventDefault();
    $('#publication').textContent=item.querySelector('span').textContent;
-   $('#headline').textContent=item.querySelector('.sr').textContent.slice(3);
+   $('#headline').textContent=item.querySelector('.headline').textContent;
    const link=sheet.querySelector('a');
    link.href=item.href;
    link.textContent=(/youtube|facebook/.test(item.hostname)?'Videó':'Cikk')+' megnyitása ↗';
