@@ -75,14 +75,7 @@ bind();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const ribbon=$('.ribbon');
 if(ribbon){
- const pause=ribbon.querySelector('button');
- let paused=reduced.matches, hovering=false, visible=false, frame=0, last=0;
- function playback(stop){
-  paused=stop;
-  pause.classList.toggle('play',stop);
-  pause.setAttribute('aria-label',stop?'Mozgás indítása':'Mozgás szüneteltetése');
-  schedule();
- }
+ let visible=false, frame=0, last=0;
  const reels=all('#sajto .reel').map(el=>{
   const base=el.firstElementChild, speed=Number(el.dataset.speed);
   for(const side of ['before','after']){
@@ -105,7 +98,7 @@ if(ribbon){
    if(el.scrollLeft<period*.45)el.scrollLeft+=period;
    else if(el.scrollLeft>period*1.55)el.scrollLeft-=period;
   }
-  function hold(){until=performance.now()+2400}
+  function hold(){until=performance.now()+180}
   el.addEventListener('scroll',()=>{
    if(performance.now()<until)hold();
    if(!pointer)loop();
@@ -132,7 +125,7 @@ if(ribbon){
   });
   function release(e){
    if(pointer?.pointerId!==e.pointerId)return;
-   if(dragged||pointer.pointerType!=='mouse')hold();
+   if(e.type==='pointercancel')hold();
    pointer=null;el.classList.remove('dragging');loop();
   }
   window.addEventListener('pointerup',release);
@@ -149,7 +142,7 @@ if(ribbon){
  });
  function step(time){
   frame=0;
-  if(!visible||paused||hovering)return;
+  if(!visible||reduced.matches)return;
   const dt=last?Math.min(time-last,80)/1000:0;
   last=time;
   if(!sheet.open)reels.forEach(move=>move(time,dt));
@@ -157,20 +150,15 @@ if(ribbon){
  }
  function schedule(){
   cancelAnimationFrame(frame);last=0;
-  if(visible&&!paused&&!hovering)frame=requestAnimationFrame(step);
+  if(visible&&!reduced.matches)frame=requestAnimationFrame(step);
  }
  const area=$('#sajto');
- area.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovering=true;schedule()}});
- area.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hovering=false;schedule()}});
  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
   visible=entry.isIntersecting;schedule();
  }).observe(area);
  else visible=true;
- pause.hidden=false;
- playback(paused);
- reduced.addEventListener('change',()=>playback(reduced.matches));
- pause.onclick=()=>playback(!paused);
-
+ schedule();
+ reduced.addEventListener('change',schedule);
  const sheet=document.createElement('dialog');
  sheet.className='sheet';
  sheet.setAttribute('aria-labelledby','publication headline');

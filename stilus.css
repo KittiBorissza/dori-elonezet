@@ -125,7 +125,7 @@ article{padding-top:88px}article h1{margin:32px 0 10px}
 .wall a>div{overflow:hidden;position:relative;aspect-ratio:6/5;margin-bottom:.46em}
 .wall img{height:100%;object-fit:cover;transition:transform .55s}
 @media(hover:hover){.wall a:hover img{transform:scale(1.055)}}
-.wall b,.ribbon button{position:absolute;border-radius:50%;background:var(--paper);display:grid;place-items:center}
+.wall b{position:absolute;border-radius:50%;background:var(--paper);display:grid;place-items:center}
 .wall b{top:5%;right:5%;width:21%;aspect-ratio:1;font:normal 1em Arial}
 .finder{border:none;margin-top:-3vw}
 .finder summary{position:absolute;right:3.75vw;top:10vw;align-items:center;font:500 16px "Bricolage Grotesque",Inter,sans-serif;gap:8px;min-height:44px;padding:0}
@@ -143,9 +143,6 @@ article{padding-top:88px}article h1{margin:32px 0 10px}
 .ticker img[src$="balaton.svg"],.ticker img[src$="welove.svg"],.ticker img[src$="love.svg"]{height:.83em}
 .ticker img[src$="veol.jpg"]{height:1.55em;filter:grayscale(1) contrast(2)}
 .ticker img[src$="visit.svg"]{height:.93em}
-.ribbon:after{content:"";position:absolute;inset:0 0 0 auto;width:85px;background:linear-gradient(to right,transparent,var(--mint) 42%);pointer-events:none}
-.ribbon button{z-index:1}
-.ribbon button{right:1vw;top:50%;transform:translateY(-50%);width:44px;height:44px;font:700 16px Arial;text-decoration:none}
 
 .sheet{width:min(100%,620px);height:auto;max-height:85dvh;margin:auto auto 0;background:var(--paper);color:inherit;padding:22px max(5%,24px) max(32px,env(safe-area-inset-bottom))}
 .sheet::backdrop{background:#0005}
@@ -162,7 +159,6 @@ article{padding-top:88px}article h1{margin:32px 0 10px}
  #projektek>h2,#sajto>h2{font-size:12vw;margin-bottom:6vw}
  .finder summary{top:calc(14vw - 22px);font-size:14px}
  .ticker{font-size:clamp(23px,6.45vw,34px);padding:.69em 0}
- .ribbon button{width:38px;height:38px;right:2vw}
  .ribbon{margin-bottom:6vw}
  .sub article:has(.lead){display:flex;flex-direction:column;padding-top:56px}
  .sub .lead{order:-2;margin:0 -5vw;width:auto}
@@ -179,9 +175,6 @@ article{padding-top:88px}article h1{margin:32px 0 10px}
 }
 
 .wall b{font-family:Inter,sans-serif}
-.ribbon button{font-size:0}
-.ribbon button::after{content:"";width:4px;height:13px;border-inline:3px solid}
-.ribbon button.play::after{width:0;height:0;border:7px solid transparent;border-left:11px solid;border-right:0;margin-left:3px}
 @media(max-width:760px){
  .sheet{position:fixed;inset:auto 0 0;margin:0 auto}
  .press>span:first-of-type{font-size:clamp(12px,3.28vw,21px)}
