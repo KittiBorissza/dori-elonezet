@@ -288,7 +288,11 @@ function collection(){
    item.querySelector('a').tabIndex=editing?-1:0;
   }
   $('#total').textContent=count+(editing?' kijelölve':' projekt');
-  $('#preview').hidden=$('#reset-list').hidden=!editing;
+  $('#preview').hidden=!editing;
+  $('#reset-list').hidden=!editing||!count;
+  $('#send').hidden=$('#copy-list').hidden=editing;
+  $('#total').hidden=!editing;
+  $('#preview').textContent=count?'Előnézet →':'Előnézet';
   $('#edit').hidden=editing;
   guide.hidden=!editing;
   for(const id of ['#preview','#send','#copy-list','#reset-list'])$(id).disabled=!count;
@@ -313,15 +317,26 @@ function collection(){
  $('#reset-list').onclick=()=>{selected.clear();update()};
  $('#copy-list').onclick=()=>copyText(link(),'A válogatás linkje a vágólapon');
  $('#send').onclick=()=>shareLink(link(),document.title);
- $('.share-page').onclick=()=>shareLink(link(),document.title);
+
  update();
 }
 if($('#choices'))collection();
 
 const examples=all('.work-example');
-all('.offer').forEach((item,index)=>{
- const reveal=()=>examples.forEach((example,n)=>example.hidden=n!==index);
+const offers=all('.offer');
+offers.forEach((item,index)=>{
+ const reveal=()=>{
+  const active=offers.findIndex(el=>el.open);
+  examples.forEach((example,n)=>example.hidden=n!==(active<0?index:active));
+ };
  item.addEventListener('pointerenter',reveal);
  item.addEventListener('focusin',reveal);
- item.addEventListener('toggle',()=>{if(item.open)reveal()});
+ item.addEventListener('toggle',()=>{
+  reveal();
+  if(item.open && item.getBoundingClientRect().top<64)
+   item.scrollIntoView({block:'start',behavior:'instant'});
+ });
+});
+all('[data-bio]').forEach(button=>button.onclick=()=>{
+ copyText(document.getElementById(button.dataset.bio).textContent,'Bemutatkozás a vágólapon');
 });
