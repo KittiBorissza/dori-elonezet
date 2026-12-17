@@ -251,10 +251,10 @@ async function shareLink(url,title){
  await copyText(url,'Link a vágólapon');
 }
 const qr=$('#qr');
-$('#show-qr').onclick=()=>qr.showModal();
+$('#show-qr')?.addEventListener('click',()=>qr.showModal());
 $('#qr button').onclick=()=>qr.close();
 qr.onclick=e=>{if(e.target===qr)qr.close()};
-$('[data-copy]').onclick=e=>copyText(e.currentTarget.dataset.copy,'E-mail-cím a vágólapon');
+$('[data-copy]')?.addEventListener('click',e=>copyText(e.currentTarget.dataset.copy,'E-mail-cím a vágólapon'));
 all('.share-page').forEach(button=>button.onclick=()=>{
  const link=new URL(location.href);
  if(!document.body.classList.contains('portfolio'))link.search='';
