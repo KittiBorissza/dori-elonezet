@@ -455,3 +455,8 @@ footer:not(.business footer) p{margin-top:0}
  .press-block{margin-top:36px;padding-top:24px}
  .press-block h2{font-size:10vw}
 }
+
+.hero-logo{width:clamp(112px,10vw,190px);height:auto;aspect-ratio:108/50;object-fit:cover;margin:-3.2vw auto;flex:none}
+@media(max-width:760px){
+ .hero-logo{width:108px;height:50px;margin:-16px auto -17px}
+}
