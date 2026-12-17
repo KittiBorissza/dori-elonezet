@@ -75,16 +75,101 @@ bind();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const ribbon=$('.ribbon');
 if(ribbon){
- const ticker=$('.ticker'), pause=ribbon.querySelector('button');
- function playback(paused){
-  ticker.style.animationPlayState=paused?'paused':'running';
-  pause.classList.toggle('play',paused);
-  pause.setAttribute('aria-label',paused?'Mozgás indítása':'Mozgás szüneteltetése');
+ const pause=ribbon.querySelector('button');
+ let paused=reduced.matches, hovering=false, visible=false, frame=0, last=0;
+ function playback(stop){
+  paused=stop;
+  pause.classList.toggle('play',stop);
+  pause.setAttribute('aria-label',stop?'Mozgás indítása':'Mozgás szüneteltetése');
+  schedule();
  }
+ const reels=all('#sajto .reel').map(el=>{
+  const base=el.firstElementChild, speed=Number(el.dataset.speed);
+  for(const side of ['before','after']){
+   const copy=base.cloneNode(true);
+   copy.setAttribute('aria-hidden','true');
+   copy.querySelectorAll('a').forEach(a=>a.tabIndex=-1);
+   base[side](copy);
+  }
+  let period=0, fraction=0, pointer=null, dragged=false, until=0;
+  function size(){
+   const width=base.getBoundingClientRect().width;
+   if(!width||width===period)return;
+   el.scrollLeft=period?el.scrollLeft*width/period:width;
+   period=width;
+  }
+  size();
+  new ResizeObserver(size).observe(base);
+  function loop(){
+   if(!period)return;
+   if(el.scrollLeft<period*.45)el.scrollLeft+=period;
+   else if(el.scrollLeft>period*1.55)el.scrollLeft-=period;
+  }
+  function hold(){until=performance.now()+2400}
+  el.addEventListener('scroll',()=>{
+   if(performance.now()<until)hold();
+   if(!pointer)loop();
+  },{passive:true});
+  el.addEventListener('wheel',e=>{
+   if(e.deltaX||e.shiftKey)hold();
+  },{passive:true});
+  el.addEventListener('keydown',e=>{
+   if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+   e.preventDefault();hold();
+   el.scrollLeft+=(e.key==='ArrowRight'?1:-1)*el.clientWidth*.55;
+  });
+  el.ondragstart=()=>false;
+  el.addEventListener('pointerdown',e=>{
+   if(e.button!==0||!e.isPrimary)return;
+   dragged=false;pointer=e;
+  });
+  el.addEventListener('pointermove',e=>{
+   if(pointer?.pointerId!==e.pointerId||e.pointerType!=='mouse')return;
+   const dx=e.clientX-pointer.clientX;
+   if(!dragged&&Math.abs(dx)<5)return;
+   if(!dragged){el.setPointerCapture(e.pointerId);el.classList.add('dragging')}
+   dragged=true;el.scrollLeft-=dx;pointer=e;loop();
+  });
+  function release(e){
+   if(pointer?.pointerId!==e.pointerId)return;
+   if(dragged||pointer.pointerType!=='mouse')hold();
+   pointer=null;el.classList.remove('dragging');loop();
+  }
+  window.addEventListener('pointerup',release);
+  window.addEventListener('pointercancel',release);
+  el.addEventListener('click',e=>{
+   if(dragged&&e.detail){e.preventDefault();e.stopPropagation();dragged=false}
+  },true);
+  return (time,dt)=>{
+   if(pointer||time<until||el.matches(':focus-visible')||el.querySelector(':focus-visible'))return;
+   fraction+=speed*dt;
+   const px=Math.trunc(fraction);
+   if(px){fraction-=px;el.scrollLeft+=px;loop()}
+  };
+ });
+ function step(time){
+  frame=0;
+  if(!visible||paused||hovering)return;
+  const dt=last?Math.min(time-last,80)/1000:0;
+  last=time;
+  if(!sheet.open)reels.forEach(move=>move(time,dt));
+  frame=requestAnimationFrame(step);
+ }
+ function schedule(){
+  cancelAnimationFrame(frame);last=0;
+  if(visible&&!paused&&!hovering)frame=requestAnimationFrame(step);
+ }
+ const area=$('#sajto');
+ area.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovering=true;schedule()}});
+ area.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hovering=false;schedule()}});
+ if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting;schedule();
+ }).observe(area);
+ else visible=true;
  pause.hidden=false;
- playback(reduced.matches);
+ playback(paused);
  reduced.addEventListener('change',()=>playback(reduced.matches));
- pause.onclick=()=>playback(ticker.style.animationPlayState==='running');
+ pause.onclick=()=>playback(!paused);
 
  const sheet=document.createElement('dialog');
  sheet.className='sheet';
@@ -120,7 +205,7 @@ if(ribbon){
     target.classList.add('reveal');
    }
   });
-  all('.wall a').forEach(item=>observer.observe(item));
+  all('#projektek .wall a').forEach(item=>observer.observe(item));
  }
  all('.row').forEach(item=>item.addEventListener('click',e=>{
   if(!ordinary(e))return;
