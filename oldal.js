@@ -183,17 +183,52 @@ if(ribbon){
    sheet.showModal();
   };
  });
- if(!reduced.matches&&'IntersectionObserver' in window){
-  const observer=new IntersectionObserver(entries=>{
-   let n=0;
-   for(const {target,isIntersecting} of entries){
-    if(!isIntersecting)continue;
-    observer.unobserve(target);
-    target.style.setProperty('--delay',Math.min(n++,5)*45+'ms');
-    target.classList.add('reveal');
+ // Match each grid row to its distance inside the viewport, once per visit.
+ const wall=$('#projektek .wall');
+ if(wall&&!reduced.matches&&'IntersectionObserver' in window){
+  const pending=new Set(wall.querySelectorAll('.row'));
+  let frame=0, nearby=false;
+  function finish(){
+   observer.disconnect();
+   window.removeEventListener('scroll',queue);
+   window.removeEventListener('resize',queue);
+   wall.removeEventListener('focusin',finish);
+   reduced.removeEventListener('change',finish);
+   for(const el of pending)el.style.removeProperty('--arrival');
+   pending.clear();
+  }
+  function paint(){
+   frame=0;
+   const height=window.innerHeight;
+   const range=Math.min(120,height*.16);
+   // offsetTop ignores the animated translation. The wall is the offset parent.
+   const edge=height-wall.getBoundingClientRect().top;
+   const positions=Array.from(pending,el=>[el,el.offsetTop]);
+   for(const [el,top] of positions){
+    if(el.hidden || edge - top < -160)continue;
+    const t=Math.max(0,Math.min(1,(edge-top)/range));
+    if(t===1){
+     el.style.removeProperty('--arrival');
+     pending.delete(el);
+    }else{
+     el.style.setProperty('--arrival',String((1-t)**2));
+    }
    }
-  });
-  all('#projektek .wall a').forEach(item=>observer.observe(item));
+   if(!pending.size)finish();
+  }
+  function queue(){
+   if(nearby&&!frame)frame=requestAnimationFrame(paint);
+  }
+  const observer=new IntersectionObserver(([entry])=>{
+   nearby=entry.isIntersecting;
+   if(nearby)queue();
+  },{rootMargin:'320px 0px'});
+  observer.observe(wall);
+  window.addEventListener('scroll',queue,{passive:true});
+  window.addEventListener('resize',queue);
+  wall.addEventListener('focusin',finish);
+  reduced.addEventListener('change',finish);
+  document.querySelector('.finder').addEventListener('toggle',finish,{once:true});
  }
  all('.row').forEach(item=>item.addEventListener('click',e=>{
   if(!ordinary(e))return;

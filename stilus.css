@@ -170,7 +170,8 @@ article{padding-top:88px}article h1{margin:32px 0 10px}
  @view-transition{navigation:auto}
  .sub .lead img{view-transition-name:cover}
  .sheet[open]{animation:enter .29s ease-out}
- .wall .reveal{animation:enter .46s ease-out backwards;animation-delay:var(--delay)}
+ #projektek .wall{position:relative}
+ #projektek .row[style*="--arrival"]{opacity:calc(1 - .75 * var(--arrival));transform:translateY(calc(12px * var(--arrival)))}
  @keyframes enter{from{opacity:0;transform:translateY(24px)}}
 }
 
@@ -459,4 +460,10 @@ footer:not(.business footer) p{margin-top:0}
 .hero-logo{width:clamp(112px,10vw,190px);height:auto;aspect-ratio:108/50;object-fit:cover;margin:-3.2vw auto;flex:none}
 @media(max-width:760px){
  .hero-logo{width:108px;height:50px;margin:-16px auto -17px}
+}
+
+.identity .card-logo{width:96px;height:44px;object-fit:cover}
+@media(max-width:760px){
+ .identity .card-logo{width:80px;height:37px;margin:auto}
+ .business main{padding-top:70px}
 }
