@@ -346,3 +346,39 @@ section:not(.chapter)>h2{font-weight:500;letter-spacing:-.032em}
 .actions{padding-bottom:4px;font-size:14px}
 .profile{margin-top:6px;padding:10px 14px}
 }
+
+.services{display:grid;grid-template-columns:37% 56%;justify-content:space-between;align-items:start}
+.work-preview{position:sticky;top:88px}
+.work-example img{height:min(38vw,62vh);object-fit:cover;object-position:45% center}
+.work-caption{display:grid;gap:4px;padding-top:14px;font-size:15px}
+.work-caption b{font-size:clamp(20px,1.9vw,34px);line-height:1.04;letter-spacing:-.04em}
+.offer:last-child{border-bottom:var(--rule)}
+.offer summary{align-items:center;font:500 clamp(20px,2.1vw,38px)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.045em;padding:22px 0}
+.offer summary b{display:block;font-weight:700}
+.offer summary>span>span{display:block;font:normal clamp(17px,1.4vw,25px)/1.26 var(--serif);letter-spacing:-.022em;margin-top:8px;max-width:49ch}
+.offer summary:after{font:400 25px/1 "Bricolage Grotesque",sans-serif;border:1px solid #183b3280;border-radius:50%;width:36px;height:36px;flex:none;display:grid;place-items:center;letter-spacing:0}
+.offer summary:hover,.offer[open] summary{text-decoration:none}
+.offer summary:hover:after,.offer[open] summary:after{background:#102f28;color:white}
+.offer summary>img,.example-link img{display:none}
+.offer-body{padding-bottom:28px}
+.offer-body p{font-size:clamp(18px,1.42vw,26px)}
+.example-link{display:block;width:fit-content}
+.example-link .work-caption{padding:0 0 20px}
+.offer-mail{display:inline-flex;align-items:center;min-height:44px;background:#102f28;color:white;padding:10px 20px;border-radius:40px;font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+ .work-example:not([hidden]) img,.offer[open] .offer-body{animation:work-in .32s ease-out}
+ @keyframes work-in{from{opacity:.5;transform:translateY(7px)}}
+}
+@media(max-width:850px){
+ .services{display:block}
+ .work-preview{display:none}
+ .offer summary{gap:12px;padding:18px 0;font-size:clamp(19px,5.4vw,26px)}
+ .offer summary>span{flex:1}
+ .offer summary>img{display:block;width:19%;aspect-ratio:4/5;object-fit:cover}
+ .offer summary:after{width:26px;height:26px;font-size:20px}
+ .offer summary>span>span{font-size:16px;margin-top:6px}
+ .example-link img{display:block;aspect-ratio:1.7;object-fit:cover;margin-bottom:12px}
+ .example-link{width:100%}
+}
+@media(max-width:360px){.offer summary{gap:8px;font-size:18px}.offer summary>img{width:16%}}
+.work-example{display:block}

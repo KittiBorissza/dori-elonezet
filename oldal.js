@@ -317,3 +317,11 @@ function collection(){
  update();
 }
 if($('#choices'))collection();
+
+const examples=all('.work-example');
+all('.offer').forEach((item,index)=>{
+ const reveal=()=>examples.forEach((example,n)=>example.hidden=n!==index);
+ item.addEventListener('pointerenter',reveal);
+ item.addEventListener('focusin',reveal);
+ item.addEventListener('toggle',()=>{if(item.open)reveal()});
+});
